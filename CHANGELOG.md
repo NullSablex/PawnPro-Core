@@ -10,6 +10,21 @@ As cinco crates — núcleo, engine, adaptador, protocolo e plugin — compartil
 
 ---
 
+## [Não lançado]
+
+### Corrigido
+
+- **Pausa falsa por acesso inválido à memória** numa gravação comum em array
+  de duas dimensões, como `gTable[i][2] = -1;` no `OnGameModeInit` ([#20]).
+  O depurador prevê o erro de runtime simulando os opcodes da linha, e o
+  `push.pri` empilhava como conhecido um registrador cujo valor a simulação
+  já tinha perdido; o `stor.i` checava esse valor velho. A VM gravava sem
+  erro, e sem o depurador o gamemode carregava normalmente.
+
+[#20]: https://github.com/NullSablex/PawnPro-Core/issues/20
+
+---
+
 ## [0.1.0] - 21/09/2026
 
 Primeira versão. O núcleo reúne o que antes eram dois projetos separados — o

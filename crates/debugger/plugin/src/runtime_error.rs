@@ -279,12 +279,14 @@ pub fn scan_line(
                 regs.pri = read_data(regs.pri).unwrap_or(regs.pri);
                 pri_known = false; // valor vindo da memória: não rastreado adiante
             }
+            // Empilha o registrador só como conhecido se ele for: senão o `pop`
+            // devolveria como confiável um valor que o simulador já perdeu.
             OP_PUSH_PRI => {
-                stack.push(Some(regs.pri));
+                stack.push(pri_known.then_some(regs.pri));
                 stk -= 4;
             }
             OP_PUSH_ALT => {
-                stack.push(Some(regs.alt));
+                stack.push(alt_known.then_some(regs.alt));
                 stk -= 4;
             }
             OP_PUSH_C => {
@@ -306,7 +308,7 @@ pub fn scan_line(
             OP_PUSH_R => {
                 if let Some(n) = param.filter(|n| *n >= 0) {
                     for _ in 0..n {
-                        stack.push(Some(regs.pri));
+                        stack.push(pri_known.then_some(regs.pri));
                     }
                     stk -= 4 * n;
                 } else {
@@ -552,6 +554,55 @@ mod tests {
             &ident,
         );
         assert_eq!(r, Some(RuntimeError::DivideByZero));
+    }
+
+    #[test]
+    fn store_into_2d_global_is_not_memaccess() {
+        // Issue #20: `gTable[i][2] = -1;` numa global `new gTable[200][4]`, como o
+        // pawncc 3.10 gera. O endereço do `stor.i` passa por `add` (não modelado) e
+        // volta da pilha por `pop.alt`; o `push.pri` não pode registrar como
+        // conhecido um `pri` que o simulador já não sabe, senão o `stor.i` checa
+        // um valor velho e acusa MEMACCESS onde a VM grava sem erro.
+        const OP_SHL_C_PRI: i32 = 68;
+        const OP_ADD: i32 = 78;
+        let mem = code(&[
+            &[OP_CONST_PRI, 0], // base de gTable
+            &[OP_PUSH_PRI],
+            &[OP_LOAD_S_PRI, -4], // pri = i
+            &[OP_BOUNDS, 199],
+            &[OP_SHL_C_PRI, 2],
+            &[OP_POP_ALT],
+            &[OP_ADD], // pri = célula de indireção da linha i
+            &[OP_PUSH_PRI],
+            &[OP_LOAD_I], // pri = deslocamento da linha
+            &[OP_POP_ALT],
+            &[OP_ADD], // pri = início da linha i
+            &[OP_CONST_ALT, 8],
+            &[OP_ADD], // pri = &gTable[i][2]
+            &[OP_PUSH_PRI],
+            &[OP_CONST_PRI, -1],
+            &[OP_POP_ALT], // alt = &gTable[i][2]
+            &[OP_STOR_I],
+            &[OP_BREAK],
+        ]);
+        // frm=100: data[96]=i=5. Nenhum outro endereço é legível, como numa
+        // memória que o simulador não conhece; o `i` (5) cai entre o heap e a
+        // pilha, então qualquer endereço velho que reste em `pri` é "inválido".
+        let read_data = |addr: i32| (addr == 96).then_some(5);
+        let r = scan_line(
+            0,
+            1,
+            1,
+            100,
+            STK,
+            HEA,
+            HLW,
+            STP,
+            &reader(mem),
+            &read_data,
+            &ident,
+        );
+        assert_eq!(r, None);
     }
 
     #[test]
