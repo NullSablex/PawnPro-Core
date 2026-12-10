@@ -1,6 +1,6 @@
 name: Sugerir um recurso
 description: Propor uma funcionalidade ou melhoria no núcleo.
-labels: ["feat"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
@@ -29,3 +29,18 @@ body:
     id: alternativas
     attributes:
       label: Alternativas consideradas
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      description: Parte do projeto a que se refere.
+      options:
+        - "Servidor (RCON, portas, processos, log)"
+        - "Compilação"
+        - "Configuração"
+        - "Análise de código (IntelliSense, diagnósticos, formatação)"
+        - "Depuração"
+        - "Não sei / geral"
+    validations:
+      required: false

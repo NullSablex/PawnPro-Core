@@ -1,6 +1,6 @@
 name: Relatar um bug
 description: Comportamento incorreto na análise, na depuração, no servidor ou na compilação.
-labels: ["fix"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:

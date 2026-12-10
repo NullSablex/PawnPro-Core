@@ -1,0 +1,222 @@
+{
+  "$comment": "Lido pelo .github/labeler.py; um push aqui sincroniza os rótulos.",
+  "labels": [
+    {
+      "name": "bug",
+      "color": "d73a4a",
+      "description": "Algo não funciona como documentado",
+      "aliases": [
+        "fix"
+      ]
+    },
+    {
+      "name": "enhancement",
+      "color": "a2eeef",
+      "description": "Recurso novo ou melhoria",
+      "aliases": [
+        "feat"
+      ]
+    },
+    {
+      "name": "documentation",
+      "color": "0075ca",
+      "description": "Documentação",
+      "aliases": [
+        "docs"
+      ]
+    },
+    {
+      "name": "dependencies",
+      "color": "0366d6",
+      "description": "Atualização de dependência ou toolchain",
+      "aliases": [
+        "deps"
+      ]
+    },
+    {
+      "name": "security",
+      "color": "b60205",
+      "description": "Alerta ou correção de segurança"
+    },
+    {
+      "name": "breaking",
+      "color": "d93f0b",
+      "description": "Mudança incompatível",
+      "aliases": [
+        "major"
+      ]
+    },
+    {
+      "name": "ci",
+      "color": "1d76db",
+      "description": "CI, workflows e automação do repositório"
+    },
+    {
+      "name": "build",
+      "color": "c5def5",
+      "description": "Scripts de build, empacotamento e release"
+    },
+    {
+      "name": "refactor",
+      "color": "fbca04",
+      "description": "Refatoração sem mudança de comportamento"
+    },
+    {
+      "name": "performance",
+      "color": "f9d0c4",
+      "description": "Desempenho",
+      "aliases": [
+        "perf"
+      ]
+    },
+    {
+      "name": "tests",
+      "color": "bfd4f2",
+      "description": "Testes",
+      "aliases": [
+        "test"
+      ]
+    },
+    {
+      "name": "chore",
+      "color": "fef2c0",
+      "description": "Manutenção interna"
+    },
+    {
+      "name": "triage",
+      "color": "ededed",
+      "description": "Aguardando análise de um mantenedor"
+    },
+    {
+      "name": "area: core",
+      "color": "5319e7",
+      "description": "Área: Servidor (RCON, portas, processos, log)"
+    },
+    {
+      "name": "area: engine",
+      "color": "5319e7",
+      "description": "Área: Análise de código (IntelliSense, diagnósticos, formatação)"
+    },
+    {
+      "name": "area: debugger",
+      "color": "5319e7",
+      "description": "Área: Depuração"
+    }
+  ],
+  "types": {
+    "feat": "enhancement",
+    "fix": "bug",
+    "docs": "documentation",
+    "ci": "ci",
+    "build": "build",
+    "refactor": "refactor",
+    "perf": "performance",
+    "test": "tests",
+    "chore": "chore",
+    "style": "chore",
+    "revert": "chore"
+  },
+  "rules": [
+    {
+      "labels": [
+        "security",
+        "dependencies"
+      ],
+      "title": [
+        "^(RUSTSEC|GHSA|CVE)-"
+      ]
+    },
+    {
+      "labels": [
+        "documentation"
+      ],
+      "paths": [
+        "^docs/",
+        "\\.md$",
+        "^zensical\\.toml$",
+        "^requirements-docs\\.txt$"
+      ]
+    },
+    {
+      "labels": [
+        "ci"
+      ],
+      "paths": [
+        "^\\.github/"
+      ]
+    },
+    {
+      "labels": [
+        "dependencies"
+      ],
+      "paths": [
+        "(^|/)Cargo\\.lock$",
+        "(^|/)package-lock\\.json$",
+        "^requirements-docs\\.txt$",
+        "^rust-toolchain\\.toml$"
+      ]
+    },
+    {
+      "labels": [
+        "tests"
+      ],
+      "paths": [
+        "(^|/)tests?/",
+        "(^|/)tests?\\.rs$",
+        "\\.test\\.ts$"
+      ]
+    }
+  ],
+  "area_question": [
+    "Onde acontece"
+  ],
+  "areas": [
+    {
+      "label": "area: core",
+      "options": [
+        "Servidor (RCON, portas, processos, log)",
+        "Compilação",
+        "Configuração"
+      ],
+      "paths": [
+        "^crates/core/"
+      ],
+      "keywords": [
+        "servidor",
+        "\\brcon\\b",
+        "compila",
+        "configura"
+      ]
+    },
+    {
+      "label": "area: engine",
+      "options": [
+        "Análise de código (IntelliSense, diagnósticos, formatação)"
+      ],
+      "paths": [
+        "^crates/engine/"
+      ],
+      "keywords": [
+        "intellisense",
+        "diagn",
+        "\\blsp\\b",
+        "formata",
+        "complet"
+      ]
+    },
+    {
+      "label": "area: debugger",
+      "options": [
+        "Depuração"
+      ],
+      "paths": [
+        "^crates/debugger/"
+      ],
+      "keywords": [
+        "depura",
+        "debug",
+        "breakpoint"
+      ]
+    }
+  ]
+}
