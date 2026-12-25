@@ -6,7 +6,7 @@
 //!
 //! Ver `docs/architecture.md`.
 
-use std::io::{BufReader, stdin, stdout};
+use std::io::{stdin, stdout};
 
 use pawnpro_core::rpc::{Sender, Services, serve};
 
@@ -29,8 +29,9 @@ fn main() -> std::io::Result<()> {
     let services = Services::new(&sender);
 
     // O laço termina quando o stdin fecha, que é como a extensão encerra o
-    // core: fechar o canal, em vez de matar o processo.
-    let result = serve(BufReader::new(stdin().lock()), &sender, &services);
+    // core: fechar o canal, em vez de matar o processo. O `StdinLock` já é
+    // bufferizado, então vai direto, sem um `BufReader` por cima.
+    let result = serve(stdin().lock(), &sender, &services);
 
     // Fechar o canal encerra o core; o `Drop` dos serviços para as threads,
     // encerra as sessões de depuração com os servidores delas e apaga o
